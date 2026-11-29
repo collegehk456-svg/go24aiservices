@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GO 24 AI Services — Citizen &amp; Authority Grievance Portal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">GO24</div>
+      <div>
+        <h1>GO 24 AI Services</h1>
+        <p>Smart Civic Grievance Portal · AI Camera Detection · Unified PostgreSQL</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="db-pill" class="pill">PostgreSQL: checking...</span>
+      <span id="ai-pill" class="pill">AI Model: checking...</span>
+      <span id="gps-pill" class="pill">GPS: idle</span>
+      <span id="user-pill" class="pill role hidden"></span>
+      <button id="btn-logout" class="btn btn-sm hidden" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- AUTHENTICATION VIEW -->
+    <section id="auth-view">
+      <div class="auth-layout">
+        <div>
+          <div class="hero-card">
+            <h2>Report civic issues in seconds.<br/>Track every step transparently.</h2>
+            <p>One unified platform connecting Citizens and Municipal Authorities — powered by live AI camera detection, metadata verification, and PostgreSQL.</p>
+            <div class="feature-list">
+              <div class="feature-item">
+                <strong>📷 Two Easy Ways to Report</strong>
+                Point your live camera for automatic AI issue detection, or submit manually with a short description.
+              </div>
+              <div class="feature-item">
+                <strong>🛡️ Automated Evidence Verification</strong>
+                Verifies GPS, freshness, image clarity, tamper tags, and SHA-256 duplicates automatically.
+              </div>
+              <div class="feature-item">
+                <strong>🔔 Instant Officer Routing &amp; Feedback</strong>
+                Identifies the right department and zone officer, sends alerts immediately, and lets you track &amp; rate resolution.
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px;">
+            <h2>Quick Public Status Check</h2>
+            <p class="subtitle">Already have a tracking code? Check complaint status without signing in.</p>
+            <div class="btn-row" style="margin-top:0;">
+              <input id="public-track-input" type="text" placeholder="Enter Tracking Code (e.g., GO24-...)" style="flex:1; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+              <button id="btn-public-track" class="btn btn-primary" type="button">Check Status</button>
+            </div>
+            <div id="public-track-result" style="margin-top:14px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="segmented">
+            <button id="role-tab-citizen" class="seg-btn active" type="button">Citizen Portal</button>
+            <button id="role-tab-authority" class="seg-btn" type="button">Authority / Officer</button>
+          </div>
+
+          <div class="segmented" style="margin-bottom:14px;">
+            <button id="mode-tab-login" class="seg-btn active" type="button">Sign In</button>
+            <button id="mode-tab-register" class="seg-btn" type="button">Create Account</button>
+          </div>
+
+          <form id="auth-form">
+            <div id="register-fields" class="hidden">
+              <div class="field">
+                <label>Full Name *</label>
+                <input id="auth-name" type="text" placeholder="Enter your full name" />
+              </div>
+              <div class="field">
+                <label>Phone Number</label>
+                <input id="auth-phone" type="text" placeholder="+91-98..." />
+              </div>
+              <div id="authority-register-fields" class="form-grid hidden">
+                <div class="field">
+                  <label>Department</label>
+                  <select id="auth-dept">
+                    <option value="ROADS">Roads &amp; Highways</option>
+                    <option value="SANITATION">Solid Waste &amp; Sanitation</option>
+                    <option value="DRAINAGE">Drainage &amp; Sewerage</option>
+                    <option value="STREETLIGHT">Street Lighting</option>
+                    <option value="WATER">Water Supply</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Zone</label>
+                  <select id="auth-zone">
+                    <option value="Central Zone">Central Zone</option>
+                    <option value="North Zone">North Zone</option>
+                    <option value="South Zone">South Zone</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Designation</label>
+                  <input id="auth-designation" type="text" placeholder="e.g., Assistant Civil Engineer" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Email Address *</label>
+              <input id="auth-email" type="email" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Password *</label>
+              <input id="auth-password" type="password" required placeholder="Minimum 6 characters" />
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-auth-submit" class="btn btn-primary" type="submit" style="width:100%;">Sign In</button>
+            </div>
+          </form>
+
+          <div id="auth-error"></div>
+
+          <div class="info-box" style="margin-top:16px;">
+            <h3>Quick Demo Accounts (One-Click Fill)</h3>
+            <div class="btn-row" style="margin-top:6px;">
+              <button id="demo-citizen-btn" class="btn btn-sm" type="button">Demo Citizen (Aarav)</button>
+              <button id="demo-roads-btn" class="btn btn-sm" type="button">Roads Officer (Rajesh)</button>
+              <button id="demo-drainage-btn" class="btn btn-sm" type="button">Drainage Officer (Arjun)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED WORKSPACE -->
+    <section id="app-view" class="hidden">
+      <nav id="app-nav" class="nav-tabs"></nav>
+
+      <!-- CITIZEN: REPORT ISSUE -->
+      <section id="panel-report" class="tab-panel hidden">
+        <div class="mode-cards">
+          <button id="pick-ai-mode" class="mode-card active" type="button">
+            <div class="mode-title">📷 AI Live Camera Mode</div>
+            <div class="mode-desc">Open your camera (or test photo) and AI detects the issue, verifies metadata, and routes it automatically.</div>
+          </button>
+          <button id="pick-manual-mode" class="mode-card" type="button">
+            <div class="mode-title">📝 Manual Complaint Mode</div>
+            <div class="mode-desc">Choose a category, describe the location, and optionally attach a photo for AI verification.</div>
+          </button>
+        </div>
+
+        <!-- AI MODE SUB-PANEL -->
+        <div id="subpanel-ai" class="grid-2">
+          <div class="card">
+            <h2>Live AI Camera Scanner</h2>
+            <p class="subtitle">Point your camera at potholes, broken roads, garbage dumps, open manholes, road cracks, or waterlogging.</p>
+
+            <div class="camera-stage">
+              <video id="live-video" autoplay playsinline muted style="display:none;"></video>
+              <img id="preview-image" alt="Captured preview" style="display:none;" />
+              <div id="camera-placeholder" class="camera-placeholder">
+                <div style="font-size:36px; margin-bottom:8px;">📷</div>
+                <div><strong>Ready to scan</strong></div>
+                <div style="font-size:13px; color:#94a3b8; margin-top:4px;">Click <em>Open Camera</em> for live detection, or click <em>Upload Photo</em> to test with an image.</div>
+              </div>
+              <div id="hud-overlay" class="hud-overlay" style="display:none;">
+                <div>
+                  <div class="hud-tag">AI Detected Issue</div>
+                  <div id="hud-issue" class="hud-title">Scanning...</div>
+                </div>
+                <div style="text-align:right;">
+                  <span id="hud-severity" class="badge badge-MEDIUM">MEDIUM</span>
+                  <div id="hud-conf" style="font-size:12px; color:#cbd5e1; margin-top:4px;">--%</div>
+                </div>
+              </div>
+            </div>
+            <canvas id="capture-canvas" style="display:none;"></canvas>
+
+            <div class="btn-row">
+              <button id="btn-start-cam" class="btn btn-primary" type="button">Open Camera</button>
+              <button id="btn-stop-cam" class="btn btn-danger hidden" type="button">Stop Camera</button>
+              <button id="btn-scan-once" class="btn" type="button" disabled>Analyze Frame</button>
+              <label class="btn" style="cursor:pointer;">
+                Upload Photo
+                <input id="ai-file-input" type="file" accept="image/*" hidden />
+              </label>
+              <label class="pill" style="cursor:pointer;">
+                <input id="auto-scan-toggle" type="checkbox" checked /> Auto-detect
+              </label>
+            </div>
+
+            <div class="form-grid" style="margin-top:16px;">
+              <div class="field">
+                <label>Zone / Ward</label>
+                <select id="ai-zone">
+                  <option value="Central Zone">Central Zone</option>
+                  <option value="North Zone">North Zone</option>
+                  <option value="South Zone">South Zone</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Street / Landmark</label>
+                <input id="ai-address" type="text" placeholder="e.g., Near MG Road Signal" />
+              </div>
+              <div class="field full">
+                <label>Short Note (optional)</label>
+                <input id="ai-description" type="text" placeholder="Any extra details for the assigned officer..." />
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-submit-ai" class="btn btn-success" type="button" disabled>
+                Capture, Verify &amp; Register Complaint
+              </button>
+              <button id="btn-refresh-gps" class="btn" type="button">Refresh GPS</button>
+            </div>
+            <div id="ai-submit-result"></div>
+          </div>
+
+          <div class="card">
+            <h2>Live AI &amp; Verification Preview</h2>
+            <p class="subtitle">See how GO 24 classifies the issue and prepares routing before you submit.</p>
+
+            <div class="info-box">
+              <h3>Issue Confidence</h3>
+              <div id="ai-prob-list" class="prob-list">
+                <div class="muted">Open camera or upload a photo to view live AI classification.</div>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <h3>Auto-Identified Department &amp; Officer</h3>
+              <div id="ai-routing-preview" class="muted">Waiting for AI detection...</div>
+            </div>
+
+            <div class="info-box">
+              <h3>Evidence Metadata Checks</h3>
+              <div id="ai-evidence-preview" class="muted">Checks SHA-256 uniqueness, EXIF/tamper tags, GPS coordinates, timestamp freshness, and sharpness.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANUAL MODE SUB-PANEL -->
+        <div id="subpanel-manual" class="card hidden" style="max-width:760px;">
+          <h2>Manual Complaint Form</h2>
+          <p class="subtitle">Fill in the details below. If you attach a photo, it will be verified automatically by the AI metadata engine.</p>
+
+          <form id="manual-form">
+            <div class="form-grid">
+              <div class="field">
+                <label>Issue Category *</label>
+                <select id="man-category" required>
+                  <option value="pothole">Pothole</option>
+                  <option value="broken road">Broken Road</option>
+                  <option value="road crack">Road Crack</option>
+                  <option value="open manhole">Open Manhole</option>
+                  <option value="waterlogging">Waterlogging</option>
+                  <option value="garbage dump">Garbage Dump</option>
+                  <option value="streetlight">Streetlight Fault</option>
+                  <option value="water_supply">Water Supply / Pipeline</option>
+                  <option value="other">Other Civic Issue</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Zone / Ward *</label>
+                <select id="man-zone">
+                  <option value="Central Zone">Central Zone</option>
+                  <option value="North Zone">North Zone</option>
+                  <option value="South Zone">South Zone</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Complaint Title *</label>
+                <input id="man-title" type="text" required placeholder="e.g., Open manhole near school gate" />
+              </div>
+              <div class="field full">
+                <label>Description</label>
+                <textarea id="man-description" rows="3" placeholder="Describe the issue and impact..."></textarea>
+              </div>
+              <div class="field full">
+                <label>Street Address / Landmark</label>
+                <input id="man-address" type="text" placeholder="Near Metro Pillar 42" />
+              </div>
+              <div class="field full">
+                <label>Photo Evidence (Optional)</label>
+                <input id="man-file" type="file" accept="image/*" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="submit">Submit Complaint</button>
+            </div>
+          </form>
+          <div id="manual-submit-result"></div>
+        </div>
+      </section>
+
+      <!-- CITIZEN: MY COMPLAINTS -->
+      <section id="panel-my-complaints" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="margin:0;">My Submitted Complaints</h2>
+            <p class="subtitle" style="margin:2px 0 0;">All complaints registered under your account, synced with PostgreSQL.</p>
+          </div>
+          <button id="btn-refresh-mine" class="btn" type="button">Refresh</button>
+        </div>
+        <div id="my-complaints-list" class="complaint-cards"></div>
+      </section>
+
+      <!-- SHARED: TRACK & FEEDBACK / INSPECT -->
+      <section id="panel-track" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:18px;">
+          <h2>Track Complaint &amp; Timeline</h2>
+          <p class="subtitle">Search any tracking code to inspect transparent status history, evidence verification, officer notifications, and feedback.</p>
+          <div class="btn-row" style="margin-top:0;">
+            <input id="track-input" type="text" placeholder="Enter Tracking Code (e.g., GO24-...)" style="flex:1; min-width:220px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+            <button id="btn-track-search" class="btn btn-primary" type="button">Search</button>
+          </div>
+        </div>
+        <div id="track-detail-container"></div>
+      </section>
+
+      <!-- AUTHORITY: COMMAND CENTER -->
+      <section id="panel-authority" class="tab-panel hidden">
+        <div id="authority-banner" class="card" style="margin-bottom:18px;"></div>
+        <div id="analytics-stats" class="stats-row"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Complaint Queue</h2>
+              <p class="subtitle" style="margin:2px 0 0;">Unified PostgreSQL view across departments with instant status updates.</p>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <label class="pill" style="cursor:pointer;">
+                <input id="filter-assigned-me" type="checkbox" checked /> Assigned to me only
+              </label>
+              <select id="filter-dept" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                <option value="">All Departments</option>
+              </select>
+              <select id="filter-status" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                <option value="">All Statuses</option>
+                <option value="REGISTERED">REGISTERED</option>
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="ASSIGNED">ASSIGNED</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="REJECTED">REJECTED</option>
+              </select>
+              <button id="btn-refresh-command" class="btn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tracking &amp; Citizen</th>
+                  <th>Issue &amp; Evidence</th>
+                  <th>Department &amp; Officer</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTHORITY: NOTIFICATION INBOX -->
+      <section id="panel-notifications" class="tab-panel hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Officer Notification Inbox</h2>
+              <p class="subtitle" style="margin:2px 0 0;">Real-time alerts triggered automatically upon complaint registration.</p>
+            </div>
+            <label class="pill" style="cursor:pointer;">
+              <input id="filter-notif-mine" type="checkbox" checked /> My alerts only
+            </label>
+          </div>
+          <div id="notifications-feed"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- STATUS UPDATE MODAL (for Authorities) -->
+  <div id="status-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 style="margin:0 0 6px;">Update Complaint Status</h2>
+      <p id="modal-tracking-label" class="subtitle mono"></p>
+      <div class="field">
+        <label>New Status</label>
+        <select id="modal-status-select">
+          <option value="VERIFIED">VERIFIED</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="RESOLVED">RESOLVED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Transparent Officer Remarks</label>
+        <textarea id="modal-remarks" rows="3" placeholder="Explain inspection findings or action taken..."></textarea>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="modal-cancel" class="btn" type="button">Cancel</button>
+        <button id="modal-save" class="btn btn-primary" type="button">Save Update</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

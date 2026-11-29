@@ -1,0 +1,123 @@
+{
+  "selected_model": "voting_ensemble",
+  "validation_accuracy": 0.6792,
+  "candidate_accuracies": {
+    "rbf_svm_pca": 0.625,
+    "logreg": 0.5042,
+    "mlp": 0.6375,
+    "extratrees": 0.6375,
+    "histgb": 0.6625,
+    "voting_ensemble": 0.6792
+  },
+  "classes": [
+    "broken road",
+    "garbage dump",
+    "open manhole",
+    "pothole",
+    "road crack",
+    "waterlogging"
+  ],
+  "train_samples": 1910,
+  "val_samples": 240,
+  "classification_report": {
+    "broken road": {
+      "precision": 0.5405405405405406,
+      "recall": 0.5128205128205128,
+      "f1-score": 0.5263157894736842,
+      "support": 39.0
+    },
+    "garbage dump": {
+      "precision": 0.7894736842105263,
+      "recall": 0.75,
+      "f1-score": 0.7692307692307693,
+      "support": 40.0
+    },
+    "open manhole": {
+      "precision": 0.8529411764705882,
+      "recall": 0.7837837837837838,
+      "f1-score": 0.8169014084507042,
+      "support": 37.0
+    },
+    "pothole": {
+      "precision": 0.6363636363636364,
+      "recall": 0.717948717948718,
+      "f1-score": 0.6746987951807228,
+      "support": 39.0
+    },
+    "road crack": {
+      "precision": 0.7,
+      "recall": 0.6222222222222222,
+      "f1-score": 0.6588235294117647,
+      "support": 45.0
+    },
+    "waterlogging": {
+      "precision": 0.5957446808510638,
+      "recall": 0.7,
+      "f1-score": 0.6436781609195402,
+      "support": 40.0
+    },
+    "accuracy": 0.6791666666666667,
+    "macro avg": {
+      "precision": 0.6858439530727258,
+      "recall": 0.6811292061292061,
+      "f1-score": 0.6816080754445308,
+      "support": 240.0
+    },
+    "weighted avg": {
+      "precision": 0.6848617542964095,
+      "recall": 0.6791666666666667,
+      "f1-score": 0.6801180705989155,
+      "support": 240.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      20,
+      2,
+      1,
+      6,
+      5,
+      5
+    ],
+    [
+      1,
+      30,
+      0,
+      0,
+      3,
+      6
+    ],
+    [
+      1,
+      0,
+      29,
+      4,
+      0,
+      3
+    ],
+    [
+      2,
+      0,
+      2,
+      28,
+      3,
+      4
+    ],
+    [
+      9,
+      2,
+      1,
+      4,
+      28,
+      1
+    ],
+    [
+      4,
+      4,
+      1,
+      2,
+      1,
+      28
+    ]
+  ]
+}
